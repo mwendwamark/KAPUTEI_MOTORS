@@ -1,0 +1,57 @@
+:root {
+  /* Palette */
+  --black: #090909;
+  --ink: #222222;
+  --cream: #f5f4ef;
+  --white: #ffffff;
+  --slate: #464d52;
+  --purple: #383c8f;
+  --purple-bright: #5a5fd1;
+  --purple-tint: #8a8ee0;
+  --grey-light: #e6e5df;
+
+  /* Type families */
+  --font-body: var(--font-dm-sans), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", Arial, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+
+  /* Type scale */
+  --text-display-xl: clamp(3.75rem, 9vw, 9rem);
+  --text-display-lg: clamp(3rem, 6.5vw, 6.5rem);
+  --text-display-md: clamp(2.25rem, 4.5vw, 4rem);
+  --text-display-sm: clamp(1.75rem, 3vw, 2.5rem);
+  --text-body: 16px;
+  --text-small: 14px;
+
+  /* Semantic tokens — light surface (default) */
+  --surface: var(--cream);
+  --text: var(--black);
+  --text-muted: var(--slate);
+  --accent: var(--purple);
+  --accent-fill: var(--purple);
+  --accent-contrast: var(--white);
+  --accent-fill-contrast: var(--white);
+  --border: var(--grey-light);
+}
+
+[data-surface="light"] {
+  --surface: var(--cream);
+  --text: var(--black);
+  --text-muted: var(--slate);
+  --accent: var(--purple);
+  --accent-fill: var(--purple);
+  --accent-contrast: var(--white);
+  --accent-fill-contrast: var(--white);
+  --border: var(--grey-light);
+}
+
+[data-surface="dark"] {
+  --surface: var(--black);
+  --text: var(--white);
+  --text-muted: rgba(255, 255, 255, 0.7);
+  --accent: var(--purple-tint);
+  --accent-fill: var(--purple-bright);
+  --accent-contrast: var(--black);
+  --accent-fill-contrast: var(--white);
+  --border: rgba(255, 255, 255, 0.25);
+}

@@ -1,0 +1,116 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 14px 24px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease;
+}
+
+.label {
+  display: inline-block;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.icon svg {
+  display: block;
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Outline */
+.outline.white {
+  background-color: transparent;
+  border-color: var(--white);
+  color: var(--white);
+}
+
+.outline.black {
+  background-color: transparent;
+  border-color: var(--black);
+  color: var(--black);
+}
+
+.outline.purple {
+  background-color: transparent;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.outline.white:not(:disabled):hover {
+  background-color: var(--white);
+  border-color: var(--white);
+  color: var(--black);
+}
+
+.outline.black:not(:disabled):hover {
+  background-color: var(--black);
+  border-color: var(--black);
+  color: var(--white);
+}
+
+.outline.purple:not(:disabled):hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* Solid */
+.solid.white {
+  background-color: var(--white);
+  border-color: var(--white);
+  color: var(--black);
+}
+
+.solid.black {
+  background-color: var(--black);
+  border-color: var(--black);
+  color: var(--white);
+}
+
+.solid.purple {
+  background-color: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--accent-fill-contrast);
+}
+
+.solid.white:not(:disabled):hover {
+  background-color: var(--black);
+  border-color: var(--white);
+  color: var(--white);
+}
+
+.solid.black:not(:disabled):hover {
+  background-color: var(--white);
+  border-color: var(--black);
+  color: var(--black);
+}
+
+.solid.purple:not(:disabled):hover {
+  background-color: transparent;
+  border-color: var(--accent);
+  color: var(--accent);
+}

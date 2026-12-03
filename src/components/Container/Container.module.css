@@ -1,0 +1,11 @@
+.container {
+  width: 92%;
+  max-width: 2000px;
+  margin-inline: auto;
+}
+
+@media (min-width: 1024px) {
+  .container {
+    width: 90%;
+  }
+}
