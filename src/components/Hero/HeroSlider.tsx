@@ -283,7 +283,7 @@ export default function HeroSlider({ slides, children }: HeroSliderProps) {
                       <Button
                         href={`/inventory/${slide.id}`}
                         prefetch={false}
-                        variant="solid"
+                        variant="outline"
                         tone="white"
                         icon={ArrowRight01Icon}
                         iconPosition="after"
@@ -293,8 +293,8 @@ export default function HeroSlider({ slides, children }: HeroSliderProps) {
                       <Button
                         href="/inventory"
                         prefetch={false}
-                        variant="outline"
-                        tone="white"
+                        variant="solid"
+                        tone="purple"
                       >
                         Browse inventory
                       </Button>
