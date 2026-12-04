@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Container from "@/components/Container/Container";
+import LogoMark from "@/components/Logo/LogoMark";
 import styles from "./Footer.module.css";
 
 const FOOTER_COLUMNS = [
@@ -27,7 +28,10 @@ export default function Footer() {
       <Container>
         <div className={styles.top}>
           <div className={styles.brand}>
-            <p className={styles.wordmark}>Kaputei Motors</p>
+            <div className={styles.brandLockup}>
+              <LogoMark size={72} />
+              <p className={styles.wordmark}>Kaputei Motors</p>
+            </div>
             <p className={styles.tagline}>Dealership tagline placeholder.</p>
           </div>
 

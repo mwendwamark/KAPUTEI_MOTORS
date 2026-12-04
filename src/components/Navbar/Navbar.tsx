@@ -7,6 +7,7 @@ import { Cancel01Icon, Menu01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Button from "@/components/Button/Button";
 import Container from "@/components/Container/Container";
+import LogoMark from "@/components/Logo/LogoMark";
 import { cn } from "@/lib/cn";
 import styles from "./Navbar.module.css";
 
@@ -113,8 +114,13 @@ export default function Navbar({
       data-surface={isLightLinks ? "dark" : undefined}
     >
       <Container className={styles.inner}>
-        <Link className={styles.wordmark} href="/">
-          Kaputei Motors
+        <Link
+          className={styles.wordmark}
+          href="/"
+          aria-label="Kaputei Motors home"
+        >
+          <LogoMark size={44} />
+          <span>Kaputei Motors</span>
         </Link>
 
         <nav className={styles.desktopNav} aria-label="Primary">
@@ -178,7 +184,15 @@ export default function Navbar({
         >
           <Container className={styles.overlayContainer}>
             <div className={styles.overlayTop}>
-              <span className={styles.overlayWordmark}>Kaputei Motors</span>
+              <Link
+                className={styles.overlayWordmark}
+                href="/"
+                aria-label="Kaputei Motors home"
+                onClick={() => setOpen(false)}
+              >
+                <LogoMark size={44} />
+                <span>Kaputei Motors</span>
+              </Link>
               <button
                 type="button"
                 className={styles.closeButton}

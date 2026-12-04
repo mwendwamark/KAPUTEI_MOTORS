@@ -26,13 +26,25 @@
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: clamp(16px, 4.6vw, 22px);
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+.wordmark svg {
+  flex: none;
+}
+
+.lightLinks .wordmark {
+  color: var(--white);
 }
 
 .desktopNav {
@@ -128,12 +140,21 @@
 }
 
 .overlayWordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--white);
   font-family: var(--font-display);
   font-size: 22px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.overlayWordmark svg {
+  flex: none;
 }
 
 .closeButton {

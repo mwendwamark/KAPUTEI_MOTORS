@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, DM_Sans } from "next/font/google";
 import Footer from "@/components/Footer/Footer";
 import { siteOrigin, siteUrl } from "@/lib/site";
@@ -17,6 +17,10 @@ const dmSans = DM_Sans({
   variable: "--font-dm-sans",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  themeColor: "#090909",
+};
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
