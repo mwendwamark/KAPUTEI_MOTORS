@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, DM_Sans } from "next/font/google";
-import Footer from "@/components/Footer/Footer";
 import { siteOrigin, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -43,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-KE"
+      data-scroll-behavior="smooth"
       className={`${barlowCondensed.variable} ${dmSans.variable}`}
     >
       <body>
@@ -50,7 +50,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to main content
         </a>
         {children}
-        <Footer />
       </body>
     </html>
   );

@@ -9,6 +9,8 @@
   --purple-bright: #5a5fd1;
   --purple-tint: #8a8ee0;
   --grey-light: #e6e5df;
+  --danger: #b3261e;
+  --text-muted-on-light: #6a7075;
 
   /* Type families */
   --font-body: var(--font-dm-sans), "Helvetica Neue", Arial, sans-serif;

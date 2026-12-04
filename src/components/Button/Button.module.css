@@ -22,6 +22,10 @@
     border-color 200ms ease;
 }
 
+.fullWidth {
+  width: 100%;
+}
+
 .label {
   display: inline-block;
 }

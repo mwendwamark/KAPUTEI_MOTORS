@@ -18,6 +18,7 @@ type BaseProps = {
   tone?: Tone;
   icon?: IconSvgElement;
   iconPosition?: IconPosition;
+  fullWidth?: boolean;
   className?: string;
 };
 
@@ -42,11 +43,18 @@ export default function Button({
   tone = "white",
   icon,
   iconPosition = "after",
+  fullWidth = false,
   className,
   children,
   ...rest
 }: ButtonProps) {
-  const classes = cn(styles.button, styles[variant], styles[tone], className);
+  const classes = cn(
+    styles.button,
+    styles[variant],
+    styles[tone],
+    fullWidth && styles.fullWidth,
+    className,
+  );
 
   const iconNode = icon ? (
     <span className={styles.icon} aria-hidden="true">
