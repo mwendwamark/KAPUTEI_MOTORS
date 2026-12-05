@@ -57,16 +57,16 @@ export default function Footer() {
           <div className={styles.column}>
             <h2 className={styles.heading}>Contact</h2>
             <address className={styles.address}>
-              <span>Phone: [placeholder]</span>
-              <span>Email: [placeholder]</span>
-              <span>Location: [placeholder]</span>
+              <span>Phone: 0768201893</span>
+              <span>Email: info@kaputeimotors.co.ke</span>
+              <span>Location: Opposite Strathmore University</span>
             </address>
           </div>
         </div>
 
         <div className={styles.bottom}>
           <p>
-            &copy; {year} Kapute Motors. All rights reserved.
+            &copy; {year} Kaputei Motors. All rights reserved.
           </p>
           <p>Kenya</p>
         </div>

@@ -11,6 +11,18 @@
   --grey-light: #e6e5df;
   --danger: #b3261e;
   --text-muted-on-light: #6a7075;
+  --border-light: rgba(9, 9, 9, 0.12);
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
 
   /* Type families */
   --font-body: var(--font-dm-sans), "Helvetica Neue", Arial, sans-serif;

@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import Button from "@/components/Button/Button";
 import Container from "@/components/Container/Container";
 import Navbar from "@/components/Navbar/Navbar";
 import Pill from "@/components/Pill/Pill";
+import BottomTabs from "@/components/admin/BottomTabs";
+import EmptyState from "@/components/admin/EmptyState";
+import PageHeader from "@/components/admin/PageHeader";
+import Panel from "@/components/admin/Panel";
+import Sidebar from "@/components/admin/Sidebar";
+import StatTile from "@/components/admin/StatTile";
+import StatusPill from "@/components/admin/StatusPill";
+import VehicleStatusFilter from "@/components/admin/VehicleStatusFilter";
 import { cn } from "@/lib/cn";
 import styles from "./styleguide.module.css";
 
@@ -41,6 +49,8 @@ const LIGHT_BUTTONS = [
   { variant: "solid", tone: "black", label: "Solid / Black" },
   { variant: "outline", tone: "purple", label: "Outline / Purple" },
   { variant: "solid", tone: "purple", label: "Solid / Purple" },
+  { variant: "outline", tone: "danger", label: "Outline / Danger" },
+  { variant: "solid", tone: "danger", label: "Solid / Danger" },
 ] as const;
 
 const DARK_BUTTONS = [
@@ -358,6 +368,111 @@ export default function StyleguidePage() {
             <Button variant="solid" tone="purple">
               Purple solid
             </Button>
+          </div>
+        </Container>
+      </section>
+
+      <section className={styles.section} data-surface="light">
+        <Container>
+          <SectionHeader
+            index="08"
+            title="Admin components"
+            description="The showroom ledger shell and its editorial building blocks. Displayed in a preview frame so they can be reviewed without signing in."
+          />
+
+          <div className={styles.adminNavFrame}>
+            <figure className={styles.adminPreview}>
+              <figcaption className={styles.adminPreviewLabel}>
+                Desktop sidebar
+              </figcaption>
+              <div className={styles.adminSidebarFrame}>
+                <Sidebar
+                  email="owner@kaputeimotors.co.ke"
+                  preview
+                  activeHref="/admin"
+                />
+              </div>
+            </figure>
+            <figure className={styles.adminPreview}>
+              <figcaption className={styles.adminPreviewLabel}>
+                Mobile bottom tabs
+              </figcaption>
+              <div className={styles.adminTabsFrame}>
+                <BottomTabs preview activeHref="/admin/vehicles" />
+              </div>
+            </figure>
+          </div>
+
+          <div className={styles.adminSample} data-surface="light">
+            <PageHeader
+              eyebrow="Admin"
+              title="Dashboard"
+              headingLevel={2}
+              action={
+                <Button
+                  href="/admin/vehicles/new"
+                  variant="solid"
+                  tone="black"
+                  icon={PlusSignIcon}
+                  iconPosition="before"
+                >
+                  Add vehicle
+                </Button>
+              }
+            />
+
+            <div className={styles.adminStats}>
+              <StatTile
+                label="Available"
+                value={12}
+                note="Ready to sell"
+              />
+              <StatTile
+                label="Reserved"
+                value={4}
+                note="Held for a buyer"
+              />
+              <StatTile label="Sold" value={38} note="Completed sales" />
+              <StatTile label="Drafts" value={3} note="Not yet published" />
+            </div>
+
+            <VehicleStatusFilter active="available" />
+
+            <div className={styles.adminPanels}>
+              <Panel title="Needs attention">
+                <p className={styles.adminAttention}>
+                  3 draft listings are waiting to be finished.
+                </p>
+                <div className={styles.adminDivider} />
+                <EmptyState
+                  title="No enquiries yet"
+                  text="Enquiries will appear here as soon as someone contacts you from the showroom."
+                />
+              </Panel>
+
+              <Panel title="Last 30 days">
+                <EmptyState
+                  title="Analytics appear once visitors browse"
+                  text="Visitor and enquiry trends will appear here after the showroom gets traffic."
+                />
+              </Panel>
+            </div>
+
+            <div className={styles.adminStatusRow}>
+              <StatusPill status="available" />
+              <StatusPill status="reserved" />
+              <StatusPill status="sold" />
+              <StatusPill status="draft" />
+            </div>
+
+            <div className={styles.adminDangerRow}>
+              <Button variant="outline" tone="danger">
+                Delete
+              </Button>
+              <Button variant="solid" tone="danger">
+                Delete
+              </Button>
+            </div>
           </div>
         </Container>
       </section>

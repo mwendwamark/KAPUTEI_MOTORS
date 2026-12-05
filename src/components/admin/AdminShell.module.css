@@ -1,0 +1,32 @@
+.shell {
+  min-height: 100svh;
+  background-color: var(--cream);
+  color: var(--black);
+}
+
+.workspace {
+  min-width: 0;
+}
+
+.content {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 20px;
+  padding-bottom: calc(56px + env(safe-area-inset-bottom) + var(--space-5));
+}
+
+.contentNoTabs {
+  padding-bottom: var(--space-5);
+}
+
+@media (min-width: 1024px) {
+  .workspace {
+    margin-left: 264px;
+  }
+
+  .content {
+    padding: 40px;
+    padding-bottom: var(--space-8);
+  }
+}

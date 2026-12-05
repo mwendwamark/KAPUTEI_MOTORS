@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import styles from "./Button.module.css";
 
 type Variant = "outline" | "solid";
-type Tone = "white" | "black" | "purple";
+type Tone = "white" | "black" | "purple" | "danger";
 type IconPosition = "before" | "after";
 
 type BaseProps = {

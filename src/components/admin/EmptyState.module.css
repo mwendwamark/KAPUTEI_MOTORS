@@ -1,0 +1,25 @@
+.empty {
+  padding: var(--space-6) var(--space-2);
+  text-align: center;
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.text {
+  max-width: 46ch;
+  margin: var(--space-3) auto 0;
+  color: var(--text-muted-on-light);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.action {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-5);
+}

@@ -1,0 +1,66 @@
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: 0 20px;
+  background-color: var(--cream);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--black);
+}
+
+.fallback,
+.sectionName {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sectionName {
+  display: none;
+}
+
+:global([data-admin-shell]):has(
+    [data-admin-nav][data-section="dashboard"][aria-current="page"]
+  )
+  .sectionName[data-admin-section="dashboard"],
+:global([data-admin-shell]):has(
+    [data-admin-nav][data-section="vehicles"][aria-current="page"]
+  )
+  .sectionName[data-admin-section="vehicles"],
+:global([data-admin-shell]):has(
+    [data-admin-nav][data-section="enquiries"][aria-current="page"]
+  )
+  .sectionName[data-admin-section="enquiries"],
+:global([data-admin-shell]):has(
+    [data-admin-nav][data-section="settings"][aria-current="page"]
+  )
+  .sectionName[data-admin-section="settings"] {
+  display: inline;
+}
+
+:global([data-admin-shell]):has([data-admin-nav][aria-current="page"])
+  .fallback {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .topBar {
+    display: none;
+  }
+}

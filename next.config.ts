@@ -1,8 +1,32 @@
 import type { NextConfig } from "next";
 
+function supabaseImagePattern() {
+  const value = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+  if (!value) {
+    return [];
+  }
+
+  try {
+    const url = new URL(value);
+
+    return [
+      {
+        protocol: url.protocol === "http:" ? ("http" as const) : ("https" as const),
+        hostname: url.hostname,
+        port: url.port,
+        pathname: "/storage/v1/object/public/vehicle-images/**",
+      },
+    ];
+  } catch {
+    return [];
+  }
+}
+
 const nextConfig: NextConfig = {
   images: {
     qualities: [70],
+    remotePatterns: supabaseImagePattern(),
   },
   turbopack: {
     root: process.cwd(),

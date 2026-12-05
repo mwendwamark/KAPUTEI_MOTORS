@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
+import AdminShell from "@/components/admin/AdminShell";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function ProtectedAdminLayout({
@@ -23,5 +24,7 @@ export default async function ProtectedAdminLayout({
     redirect("/admin/login");
   }
 
-  return children;
+  return (
+    <AdminShell email={user.email ?? "Signed in"}>{children}</AdminShell>
+  );
 }

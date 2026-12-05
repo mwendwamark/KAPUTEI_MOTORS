@@ -17,9 +17,9 @@
   cursor: pointer;
   appearance: none;
   transition:
-    background-color 200ms ease,
-    color 200ms ease,
-    border-color 200ms ease;
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
 }
 
 .fullWidth {
@@ -64,6 +64,12 @@
   color: var(--accent);
 }
 
+.outline.danger {
+  background-color: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
 .outline.white:not(:disabled):hover {
   background-color: var(--white);
   border-color: var(--white);
@@ -80,6 +86,12 @@
   background-color: var(--accent);
   border-color: var(--accent);
   color: var(--accent-contrast);
+}
+
+.outline.danger:not(:disabled):hover {
+  background-color: var(--danger);
+  border-color: var(--danger);
+  color: var(--white);
 }
 
 /* Solid */
@@ -101,6 +113,12 @@
   color: var(--accent-fill-contrast);
 }
 
+.solid.danger {
+  background-color: var(--danger);
+  border-color: var(--danger);
+  color: var(--white);
+}
+
 .solid.white:not(:disabled):hover {
   background-color: var(--black);
   border-color: var(--white);
@@ -117,4 +135,10 @@
   background-color: transparent;
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.solid.danger:not(:disabled):hover {
+  background-color: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
 }
