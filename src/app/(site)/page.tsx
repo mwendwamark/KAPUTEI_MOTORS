@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <>
-      <Navbar variant="light-links" />
+      <Navbar variant="light-links" pathname="/" />
       <main id="main" tabIndex={-1}>
         <Hero />
       </main>

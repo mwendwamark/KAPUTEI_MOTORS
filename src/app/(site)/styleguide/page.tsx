@@ -116,7 +116,7 @@ function SwatchGrid({
 export default function StyleguidePage() {
   return (
     <>
-      <Navbar variant="dark-links" />
+      <Navbar variant="dark-links" pathname="/styleguide" />
       <main id="main" tabIndex={-1}>
         <div className={styles.page}>
       <header className={styles.header}>
@@ -173,7 +173,7 @@ export default function StyleguidePage() {
           <SectionHeader
             index="02"
             title="Buttons — light surface"
-            description="Fixed 12px type, 14px by 24px padding and 44px minimum height at every viewport. Three icon positions for each colour variant."
+            description="12px type at every viewport, with compact padding and a 40px minimum height on small screens. Three icon positions for each colour variant."
           />
 
           <div className={styles.matrix}>
@@ -291,7 +291,7 @@ export default function StyleguidePage() {
           <div className={styles.navBlock}>
             <p className={styles.meta}>dark-links / light surface</p>
             <div className={styles.navFrameLight} data-surface="light">
-              <Navbar variant="dark-links" />
+              <Navbar variant="dark-links" pathname="/styleguide" />
               <div className={styles.navFrameSpacer} />
             </div>
           </div>
@@ -299,7 +299,7 @@ export default function StyleguidePage() {
           <div className={styles.navBlock}>
             <p className={styles.meta}>light-links / dark surface</p>
             <div className={styles.navFrameDark} data-surface="dark">
-              <Navbar variant="light-links" />
+              <Navbar variant="light-links" pathname="/styleguide" />
               <div className={styles.navFrameSpacerDark}>
                 <span>Hero image placeholder</span>
               </div>

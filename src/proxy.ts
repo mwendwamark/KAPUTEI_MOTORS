@@ -17,7 +17,18 @@ function normalisePath(pathname: string): string {
 }
 
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  const { pathname, search } = request.nextUrl;
+  const normalisedPath = normalisePath(pathname);
+
+  const requestHeadersWithPath = () => {
+    const headers = new Headers(request.headers);
+    headers.set("x-admin-path", normalisedPath);
+    return headers;
+  };
+
+  let response = NextResponse.next({
+    request: { headers: requestHeadersWithPath() },
+  });
   const {
     NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -36,7 +47,9 @@ export async function proxy(request: NextRequest) {
             request.cookies.set(name, value);
           });
 
-          response = NextResponse.next({ request });
+          response = NextResponse.next({
+            request: { headers: requestHeadersWithPath() },
+          });
 
           cookiesToSet.forEach(({ name, value, options }) => {
             response.cookies.set(name, value, options);
@@ -50,8 +63,6 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname, search } = request.nextUrl;
-  const normalisedPath = normalisePath(pathname);
   const isPublicAdminPath = PUBLIC_ADMIN_PATHS.has(normalisedPath);
 
   if (!user && !isPublicAdminPath) {

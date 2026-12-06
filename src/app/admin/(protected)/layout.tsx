@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import AdminShell from "@/components/admin/AdminShell";
 import { createClient } from "@/lib/supabase/server";
@@ -24,7 +25,13 @@ export default async function ProtectedAdminLayout({
     redirect("/admin/login");
   }
 
+  const requestHeaders = await headers();
+  const adminPath = requestHeaders.get("x-admin-path") ?? "";
+  const hideBottomTabs = adminPath === "/admin/vehicles/new";
+
   return (
-    <AdminShell email={user.email ?? "Signed in"}>{children}</AdminShell>
+    <AdminShell email={user.email ?? "Signed in"} hideBottomTabs={hideBottomTabs}>
+      {children}
+    </AdminShell>
   );
 }

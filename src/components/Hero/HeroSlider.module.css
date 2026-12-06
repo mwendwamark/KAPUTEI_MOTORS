@@ -249,3 +249,9 @@
     margin-inline: 2px 6px;
   }
 }
+
+@media (max-width: 640px) {
+  .actions {
+    gap: 8px;
+  }
+}

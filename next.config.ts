@@ -24,6 +24,11 @@ function supabaseImagePattern() {
 }
 
 const nextConfig: NextConfig = {
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "3mb",
+    },
+  },
   images: {
     qualities: [70],
     remotePatterns: supabaseImagePattern(),

@@ -1,6 +1,7 @@
 import { getEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { VEHICLE_STATUSES } from "@/lib/admin/types";
+import { FUEL_TYPES, TRANSMISSIONS } from "@/lib/vehicles/options";
 import type {
   VehicleCounts,
   VehicleImage,
@@ -122,6 +123,13 @@ export function formatMileage(mileage: number): string {
   return `${new Intl.NumberFormat("en-KE").format(mileage)} km`;
 }
 
+function optionLabel(
+  options: readonly { value: string; label: string }[],
+  value: string,
+): string {
+  return options.find((option) => option.value === value)?.label ?? value;
+}
+
 export function formatVehicleMeta(vehicle: {
   mileage_km: number;
   transmission: string;
@@ -129,8 +137,8 @@ export function formatVehicleMeta(vehicle: {
 }): string {
   return [
     formatMileage(vehicle.mileage_km),
-    vehicle.transmission,
-    vehicle.fuel_type,
+    optionLabel(TRANSMISSIONS, vehicle.transmission),
+    optionLabel(FUEL_TYPES, vehicle.fuel_type),
   ]
     .filter(Boolean)
     .join(" · ");

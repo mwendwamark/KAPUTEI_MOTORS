@@ -16,6 +16,7 @@ export default function BottomTabs({
     <nav
       className={cn(styles.bottomTabs, preview && styles.preview)}
       aria-label="Admin"
+      data-admin-bottom-tabs
     >
       {ADMIN_NAV_ITEMS.map((item) => (
         <AdminNavLink
