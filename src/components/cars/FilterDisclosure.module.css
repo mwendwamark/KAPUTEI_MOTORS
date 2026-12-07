@@ -1,0 +1,51 @@
+.disclosure {
+  min-width: 0;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 0;
+  background-color: var(--white);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.toggleCount {
+  color: var(--text-muted-on-light);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.panel {
+  display: none;
+  margin-top: 20px;
+}
+
+.panel[data-open] {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .toggle {
+    display: none;
+  }
+
+  .panel,
+  .panel[data-open] {
+    display: block;
+    margin-top: 0;
+  }
+}

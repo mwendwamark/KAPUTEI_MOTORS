@@ -1,0 +1,50 @@
+.main {
+  flex: 1 0 auto;
+  padding-block: 96px;
+  background-color: var(--cream);
+  color: var(--text);
+}
+
+.inner {
+  max-width: 760px;
+}
+
+.eyebrow {
+  color: var(--purple);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin-top: 20px;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.text {
+  max-width: 52ch;
+  margin-top: 24px;
+  color: var(--text-muted);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+@media (max-width: 599px) {
+  .main {
+    padding-block: 64px;
+  }
+}

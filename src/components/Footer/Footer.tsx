@@ -8,7 +8,7 @@ const FOOTER_COLUMNS = [
     title: "Explore",
     links: [
       { label: "Home", href: "/" },
-      { label: "Inventory", href: "/inventory" },
+      { label: "Inventory", href: "/cars" },
     ],
   },
   {

@@ -576,6 +576,7 @@ export async function finalizeVehicle(
   revalidatePath("/admin");
   revalidatePath("/admin/vehicles");
   revalidatePath("/");
+  revalidatePath("/cars");
 
   return { ok: true };
 }

@@ -16,7 +16,7 @@ type NavbarProps = {
 
 export const NAV_ITEMS = [
   { label: "Home", href: "/" },
-  { label: "Inventory", href: "/inventory" },
+  { label: "Inventory", href: "/cars" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ] as const;
