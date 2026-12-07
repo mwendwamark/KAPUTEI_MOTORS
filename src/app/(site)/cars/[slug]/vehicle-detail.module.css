@@ -1,0 +1,173 @@
+.main {
+  padding-block: 0 96px;
+  background-color: var(--cream);
+  color: var(--text);
+}
+
+.breadcrumb {
+  padding-top: 24px;
+  color: var(--text-muted-on-light);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+}
+
+.breadcrumb li + li::before {
+  margin-right: 6px;
+  color: var(--text-muted-on-light);
+  content: "/";
+}
+
+.breadcrumb a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.breadcrumb a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.breadcrumb [aria-current="page"] {
+  color: var(--text-muted);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding-top: 24px;
+}
+
+.contentLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  margin-top: 40px;
+}
+
+.enquirySection {
+  margin-top: 48px;
+}
+
+.similar {
+  margin-top: 64px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border-strong);
+}
+
+.similarHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.similarTitle {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.similarLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--purple);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.similarGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px 24px;
+  margin-top: 24px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .breadcrumb a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .similarLink:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .main {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (min-width: 600px) {
+  .similarGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px 24px;
+  }
+}
+
+@media (min-width: 960px) {
+  .similarGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .breadcrumb {
+    padding-top: 32px;
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+    gap: 32px;
+    padding-top: 32px;
+  }
+
+  .contentLayout:has(> aside) {
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+
+  .contentLayout > aside {
+    position: sticky;
+    top: 24px;
+  }
+
+  .enquirySection {
+    margin-top: 64px;
+  }
+
+  .similar {
+    margin-top: 80px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .similarGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

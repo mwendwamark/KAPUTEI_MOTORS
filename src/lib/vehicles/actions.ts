@@ -183,6 +183,7 @@ const vehicleSchema = z.object({
     .preprocess(emptyToUndefined, z.enum(optionValues(DRIVE_TYPES)).optional())
     .transform((value) => value ?? null),
   seats: optionalInteger(1, 60, "Seats must be between 1 and 60."),
+  doors: optionalInteger(2, 6, "Doors must be between 2 and 6."),
   fuel_economy_kmpl: optionalPositiveDecimal(
     999.9,
     "Fuel economy must be greater than 0 and no more than 999.9 km/l.",
@@ -337,6 +338,7 @@ export async function createVehicle(input: unknown): Promise<CreateVehicleResult
         power_hp: vehicle.power_hp,
         drive: vehicle.drive,
         seats: vehicle.seats,
+        doors: vehicle.doors,
         fuel_economy_kmpl: vehicle.fuel_economy_kmpl,
         battery_kwh: vehicle.battery_kwh,
         range_km: vehicle.range_km,
@@ -577,6 +579,7 @@ export async function finalizeVehicle(
   revalidatePath("/admin/vehicles");
   revalidatePath("/");
   revalidatePath("/cars");
+  revalidatePath("/cars/[slug]", "page");
 
   return { ok: true };
 }

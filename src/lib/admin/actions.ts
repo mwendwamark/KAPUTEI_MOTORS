@@ -74,6 +74,7 @@ export async function deleteVehicle(
   revalidatePath("/admin");
   revalidatePath("/");
   revalidatePath("/cars");
+  revalidatePath("/cars/[slug]", "page");
 
   return { ok: true, error: null };
 }

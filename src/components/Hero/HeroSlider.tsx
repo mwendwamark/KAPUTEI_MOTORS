@@ -281,7 +281,7 @@ export default function HeroSlider({ slides, children }: HeroSliderProps) {
 
                     <div className={styles.actions}>
                       <Button
-                        href={`/inventory/${slide.id}`}
+                        href={`/cars/${slide.id}`}
                         prefetch={false}
                         variant="outline"
                         tone="white"
@@ -291,7 +291,7 @@ export default function HeroSlider({ slides, children }: HeroSliderProps) {
                         View vehicle
                       </Button>
                       <Button
-                        href="/inventory"
+                        href="/cars"
                         prefetch={false}
                         variant="solid"
                         tone="purple"

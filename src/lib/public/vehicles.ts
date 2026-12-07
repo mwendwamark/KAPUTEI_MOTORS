@@ -27,6 +27,67 @@ export type PublicVehicle = {
   } | null;
 };
 
+export type PublicVehicleImage = {
+  url: string;
+  alt: string | null;
+  position: number;
+  is_cover: boolean;
+};
+
+export type PublicVehicleDetail = {
+  id: string;
+  slug: string;
+  year: number;
+  make: string;
+  model: string;
+  variant: string | null;
+  price_kes: number;
+  previous_price_kes: number | null;
+  mileage_km: number | null;
+  transmission: string | null;
+  fuel_type: string | null;
+  body_type: string | null;
+  condition: string | null;
+  colour: string | null;
+  seats: number | null;
+  doors: number | null;
+  engine_cc: number | null;
+  power_hp: number | null;
+  drive: string | null;
+  fuel_economy_kmpl: number | null;
+  battery_kwh: number | null;
+  range_km: number | null;
+  rim_size_inch: number | null;
+  tyre_size: string | null;
+  owners: number | null;
+  service_history: string | null;
+  features: string[];
+  description: string | null;
+  published_at: string | null;
+  updated_at: string;
+  status: "available" | "reserved" | "sold";
+  coverImage: {
+    url: string;
+    alt: string | null;
+  } | null;
+  images: PublicVehicleImage[];
+};
+
+export type SiteSettings = {
+  phone: string | null;
+  whatsapp: string | null;
+  hours: string | null;
+  fuelPricePetrolKes: number | null;
+  fuelPriceDieselKes: number | null;
+  assumedKmPerYear: number | null;
+  insuranceRatePct: number | null;
+};
+
+export type PublishedVehicleSlug = {
+  slug: string;
+  updatedAt: string;
+};
+
 export type BodyTypeInStock = {
   value: string;
   count: number;
@@ -62,6 +123,31 @@ type VehicleRow = {
   status: string;
 };
 
+type VehicleDetailRow = VehicleRow & {
+  condition: string | null;
+  colour: string | null;
+  seats: number | null;
+  doors: number | null;
+  engine_cc: number | null;
+  power_hp: number | null;
+  drive: string | null;
+  fuel_economy_kmpl: number | null;
+  battery_kwh: number | null;
+  range_km: number | null;
+  rim_size_inch: number | null;
+  tyre_size: string | null;
+  owners: number | null;
+  service_history: string | null;
+  features: string[] | null;
+  description: string | null;
+  published_at: string | null;
+  updated_at: string;
+};
+
+type SimilarVehicleRow = VehicleRow & {
+  published_at: string | null;
+};
+
 type ImageRow = {
   vehicle_id: string;
   storage_path: string;
@@ -77,6 +163,12 @@ type QueryError = {
 
 const VEHICLE_COLUMNS =
   "id, slug, year, make, model, variant, price_kes, previous_price_kes, mileage_km, transmission, fuel_type, body_type, status";
+
+const VEHICLE_DETAIL_COLUMNS =
+  "id, slug, year, make, model, variant, price_kes, previous_price_kes, mileage_km, transmission, fuel_type, body_type, condition, colour, seats, doors, engine_cc, power_hp, drive, fuel_economy_kmpl, battery_kwh, range_km, rim_size_inch, tyre_size, owners, service_history, features, description, published_at, updated_at, status";
+
+const PUBLISHED_STATUSES = ["available", "reserved", "sold"] as const;
+const IN_STOCK_STATUSES = ["available", "reserved"] as const;
 
 function logQueryError(context: string, error: QueryError) {
   console.error(`[public/vehicles] ${context} failed`, {
@@ -208,6 +300,221 @@ export async function getBodyTypesInStock(): Promise<BodyTypeInStock[]> {
   return [...counts.entries()]
     .map(([value, count]) => ({ value, count }))
     .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
+}
+
+export async function getVehicleBySlug(
+  slug: string,
+): Promise<PublicVehicleDetail | null> {
+  if (!slug || slug.length > 200) {
+    return null;
+  }
+
+  const supabase = createPublicClient();
+
+  const { data: vehicle, error: vehicleError } = await supabase
+    .from("vehicles")
+    .select(VEHICLE_DETAIL_COLUMNS)
+    .eq("slug", slug)
+    .in("status", PUBLISHED_STATUSES)
+    .maybeSingle<VehicleDetailRow>();
+
+  if (vehicleError) {
+    logQueryError("getVehicleBySlug vehicle", vehicleError);
+    return null;
+  }
+
+  if (!vehicle) {
+    return null;
+  }
+
+  const { data: imageRows, error: imagesError } = await supabase
+    .from("vehicle_images")
+    .select("storage_path, alt, position, is_cover")
+    .eq("vehicle_id", vehicle.id)
+    .order("is_cover", { ascending: false })
+    .order("position", { ascending: true })
+    .returns<Array<Omit<ImageRow, "vehicle_id">>>();
+
+  if (imagesError) {
+    logQueryError("getVehicleBySlug images", imagesError);
+  }
+
+  const images = (imageRows ?? []).map((image) => ({
+    url: vehicleImageUrl(image.storage_path),
+    alt: image.alt,
+    position: image.position,
+    is_cover: image.is_cover,
+  }));
+  const cover = images[0] ?? null;
+
+  return {
+    id: vehicle.id,
+    slug: vehicle.slug,
+    year: vehicle.year,
+    make: vehicle.make,
+    model: vehicle.model,
+    variant: vehicle.variant,
+    price_kes: vehicle.price_kes,
+    previous_price_kes: vehicle.previous_price_kes,
+    mileage_km: vehicle.mileage_km,
+    transmission: vehicle.transmission,
+    fuel_type: vehicle.fuel_type,
+    body_type: vehicle.body_type,
+    condition: vehicle.condition,
+    colour: vehicle.colour,
+    seats: vehicle.seats,
+    doors: vehicle.doors,
+    engine_cc: vehicle.engine_cc,
+    power_hp: vehicle.power_hp,
+    drive: vehicle.drive,
+    fuel_economy_kmpl: vehicle.fuel_economy_kmpl,
+    battery_kwh: vehicle.battery_kwh,
+    range_km: vehicle.range_km,
+    rim_size_inch: vehicle.rim_size_inch,
+    tyre_size: vehicle.tyre_size,
+    owners: vehicle.owners,
+    service_history: vehicle.service_history,
+    features: vehicle.features ?? [],
+    description: vehicle.description,
+    published_at: vehicle.published_at,
+    updated_at: vehicle.updated_at,
+    status:
+      vehicle.status === "sold"
+        ? "sold"
+        : vehicle.status === "reserved"
+          ? "reserved"
+          : "available",
+    coverImage: cover
+      ? {
+          url: cover.url,
+          alt: cover.alt,
+        }
+      : null,
+    images,
+  };
+}
+
+export async function getSimilarVehicles(
+  vehicle: Pick<PublicVehicleDetail, "id" | "make" | "body_type">,
+  limit = 4,
+): Promise<PublicVehicle[]> {
+  const safeLimit = Number.isFinite(limit)
+    ? Math.max(0, Math.min(Math.trunc(limit), 8))
+    : 4;
+
+  if (safeLimit === 0 || !vehicle.make) {
+    return [];
+  }
+
+  const supabase = createPublicClient();
+
+  async function fetchMatches(
+    column: "make" | "body_type",
+    value: string,
+  ): Promise<SimilarVehicleRow[]> {
+    const { data, error } = await supabase
+      .from("vehicles")
+      .select(`${VEHICLE_COLUMNS}, published_at`)
+      .in("status", IN_STOCK_STATUSES)
+      .eq(column, value)
+      .neq("id", vehicle.id)
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .limit(safeLimit * 2)
+      .returns<SimilarVehicleRow[]>();
+
+    if (error) {
+      logQueryError(`getSimilarVehicles ${column}`, error);
+      return [];
+    }
+
+    return data ?? [];
+  }
+
+  const queries: Array<Promise<SimilarVehicleRow[]>> = [
+    fetchMatches("make", vehicle.make),
+  ];
+
+  if (vehicle.body_type) {
+    queries.push(fetchMatches("body_type", vehicle.body_type));
+  }
+
+  const batches = await Promise.all(queries);
+  const rowsById = new Map<string, SimilarVehicleRow>();
+
+  for (const row of batches.flat()) {
+    rowsById.set(row.id, row);
+  }
+
+  const rows = [...rowsById.values()]
+    .sort((a, b) => {
+      const aTime = a.published_at ? Date.parse(a.published_at) : 0;
+      const bTime = b.published_at ? Date.parse(b.published_at) : 0;
+
+      return bTime - aTime;
+    })
+    .slice(0, safeLimit);
+
+  return attachCoverImages(supabase, rows, "getSimilarVehicles");
+}
+
+export async function getSiteSettings(): Promise<SiteSettings | null> {
+  const supabase = createPublicClient();
+
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select(
+      "phone, whatsapp, hours, fuel_price_petrol_kes, fuel_price_diesel_kes, assumed_km_per_year, insurance_rate_pct",
+    )
+    .eq("id", 1)
+    .maybeSingle<{
+      phone: string | null;
+      whatsapp: string | null;
+      hours: string | null;
+      fuel_price_petrol_kes: number | null;
+      fuel_price_diesel_kes: number | null;
+      assumed_km_per_year: number | null;
+      insurance_rate_pct: number | null;
+    }>();
+
+  if (error) {
+    logQueryError("getSiteSettings", error);
+    return null;
+  }
+
+  if (!data) {
+    return null;
+  }
+
+  return {
+    phone: data.phone,
+    whatsapp: data.whatsapp,
+    hours: data.hours,
+    fuelPricePetrolKes: data.fuel_price_petrol_kes,
+    fuelPriceDieselKes: data.fuel_price_diesel_kes,
+    assumedKmPerYear: data.assumed_km_per_year,
+    insuranceRatePct: data.insurance_rate_pct,
+  };
+}
+
+export async function getPublishedSlugs(): Promise<PublishedVehicleSlug[]> {
+  const supabase = createPublicClient();
+
+  const { data, error } = await supabase
+    .from("vehicles")
+    .select("slug, updated_at")
+    .in("status", PUBLISHED_STATUSES)
+    .order("updated_at", { ascending: false })
+    .returns<Array<{ slug: string; updated_at: string }>>();
+
+  if (error) {
+    logQueryError("getPublishedSlugs", error);
+    return [];
+  }
+
+  return (data ?? []).map((vehicle) => ({
+    slug: vehicle.slug,
+    updatedAt: vehicle.updated_at,
+  }));
 }
 
 async function fetchInventoryFacets(): Promise<InventoryFacets> {
@@ -423,5 +730,30 @@ export async function trackSearchEvent(input: {
     });
   } catch {
     // Analytics must never block or break a page render.
+  }
+}
+
+export async function trackVehicleEvent(input: {
+  vehicleId: string;
+  event: "view" | "call_click" | "whatsapp_click" | "share_click";
+  source: string;
+  device: string;
+}): Promise<void> {
+  try {
+    const supabase = createPublicClient();
+
+    const rpc = supabase.rpc as unknown as (
+      fn: string,
+      args: Record<string, unknown>,
+    ) => Promise<unknown>;
+
+    await rpc("track_vehicle_event", {
+      p_vehicle_id: input.vehicleId,
+      p_event: input.event,
+      p_source: input.source,
+      p_device: input.device,
+    });
+  } catch {
+    // Analytics must never affect the visitor.
   }
 }

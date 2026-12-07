@@ -47,6 +47,8 @@ export const TRANSMISSIONS = [
   { value: "manual", label: "Manual" },
 ] as const;
 
+export const DOOR_OPTIONS = [2, 3, 4, 5, 6] as const;
+
 export const FUEL_TYPES = [
   { value: "petrol", label: "Petrol" },
   { value: "diesel", label: "Diesel" },

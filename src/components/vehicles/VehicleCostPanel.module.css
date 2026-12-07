@@ -1,0 +1,147 @@
+.panel {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--white);
+}
+
+.title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.details {
+  margin-top: 8px;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--purple);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.summaryIcon {
+  flex: none;
+  transition: transform 150ms ease;
+}
+
+.details[open] .summaryIcon {
+  transform: rotate(180deg);
+}
+
+.content {
+  padding-top: 8px;
+}
+
+.total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.totalLabel {
+  color: var(--text-muted-on-light);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.totalValue {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.perYear {
+  color: var(--text-muted-on-light);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.rows {
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.row dt {
+  color: var(--text-muted);
+}
+
+.row dd {
+  color: var(--ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.assumptions {
+  padding-left: 16px;
+  margin-top: 14px;
+  color: var(--text-muted-on-light);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.assumptions li + li {
+  margin-top: 4px;
+}
+
+.disclaimer {
+  margin-top: 14px;
+  color: var(--text-muted-on-light);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summaryIcon {
+    transition: none;
+  }
+}

@@ -14,6 +14,7 @@ export type VehicleFormInput = {
   power_hp?: string;
   drive?: string;
   seats?: string;
+  doors?: string;
   fuel_economy_kmpl?: string;
   battery_kwh?: string;
   range_km?: string;

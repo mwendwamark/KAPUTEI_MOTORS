@@ -21,6 +21,7 @@ import {
   BODY_TYPES,
   COMMON_MAKES,
   CONDITIONS,
+  DOOR_OPTIONS,
   DRIVE_TYPES,
   FUEL_TYPES,
   MAX_DESCRIPTION_LENGTH,
@@ -50,6 +51,7 @@ const FIELD_ORDER = [
   "model",
   "year",
   "price_kes",
+  "doors",
   "features",
   "photos",
 ];
@@ -92,6 +94,7 @@ function buildInput(
     power_hp: optionalValueFrom(formData, "power_hp"),
     drive: optionalValueFrom(formData, "drive"),
     seats: optionalValueFrom(formData, "seats"),
+    doors: optionalValueFrom(formData, "doors"),
     fuel_economy_kmpl: optionalValueFrom(formData, "fuel_economy_kmpl"),
     battery_kwh: optionalValueFrom(formData, "battery_kwh"),
     range_km: optionalValueFrom(formData, "range_km"),
@@ -144,6 +147,14 @@ function validateClient(
 
   if (intent === "available" && photos.length === 0) {
     errors.photos = "Add at least one photo before publishing.";
+  }
+
+  if (input.doors) {
+    const doors = Number(input.doors);
+
+    if (!Number.isInteger(doors) || doors < 2 || doors > 6) {
+      errors.doors = "Doors must be between 2 and 6.";
+    }
   }
 
   return errors;
@@ -865,6 +876,17 @@ export default function AddVehicleForm() {
               max={60}
               step={1}
             />
+          </Field>
+
+          <Field label="Doors" name="doors" error={fieldErrors.doors}>
+            <Select name="doors" defaultValue="">
+              <option value="">Select doors</option>
+              {DOOR_OPTIONS.map((doors) => (
+                <option key={doors} value={doors}>
+                  {doors}
+                </option>
+              ))}
+            </Select>
           </Field>
 
           {!isElectric ? (
