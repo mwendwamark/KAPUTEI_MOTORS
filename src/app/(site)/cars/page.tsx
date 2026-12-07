@@ -42,6 +42,23 @@ function priceLabel(value: number) {
   return `KES ${priceFormatter.format(value)}`;
 }
 
+function resolveQuery(
+  query: CarsQuery,
+  facets: { makes: string[]; oldestYear: number },
+): CarsQuery {
+  return {
+    ...query,
+    make:
+      query.make && facets.makes.includes(query.make)
+        ? query.make
+        : undefined,
+    minYear:
+      query.minYear && query.minYear >= facets.oldestYear
+        ? query.minYear
+        : undefined,
+  };
+}
+
 function optionLabel(
   options: readonly { value: string; label: string }[],
   value: string | undefined,
@@ -216,7 +233,9 @@ export async function generateMetadata({
 }: {
   searchParams: Promise<RawSearchParams>;
 }): Promise<Metadata> {
-  const query = parseCarsQuery(await searchParams);
+  const parsed = parseCarsQuery(await searchParams);
+  const facets = await getInventoryFacets();
+  const query = resolveQuery(parsed, facets);
   const data = await getCarsPage(query);
   const pagination: Metadata["pagination"] = {};
 
@@ -253,11 +272,10 @@ export default async function CarsPage({
 }: {
   searchParams: Promise<RawSearchParams>;
 }) {
-  const query = parseCarsQuery(await searchParams);
-  const [facets, data] = await Promise.all([
-    getInventoryFacets(),
-    getCarsPage(query),
-  ]);
+  const parsed = parseCarsQuery(await searchParams);
+  const facets = await getInventoryFacets();
+  const query = resolveQuery(parsed, facets);
+  const data = await getCarsPage(query);
 
   if (query.page === 1 && isSearchOrFilter(query)) {
     const filters = analyticsFilters(query);

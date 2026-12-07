@@ -35,7 +35,7 @@
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
-  color: var(--accent);
+  color: var(--purple);
   letter-spacing: -0.02em;
 }
 
@@ -141,7 +141,7 @@
 
 .sectionIndex {
   flex: none;
-  color: var(--accent);
+  color: var(--purple);
   font-family:
     ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono",
     monospace;
