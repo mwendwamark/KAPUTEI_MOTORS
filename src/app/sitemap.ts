@@ -1,8 +1,13 @@
 import type { MetadataRoute } from "next";
+import { allowIndexing } from "@/lib/indexing";
 import { getPublishedSlugs } from "@/lib/public/vehicles";
 import { absoluteUrl } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (!allowIndexing) {
+    return [];
+  }
+
   const vehicles = await getPublishedSlugs();
 
   return [

@@ -20,6 +20,11 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Search indexing
+
+Set `NEXT_PUBLIC_ALLOW_INDEXING=true` only after the site owner approves indexing.
+Otherwise `robots.txt` disallows all, pages send `noindex`, and the sitemap is empty.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, DM_Sans } from "next/font/google";
+import { allowIndexing } from "@/lib/indexing";
 import { siteOrigin, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -30,12 +31,18 @@ export const metadata: Metadata = {
   description:
     "Quality used cars, chosen with care. Kaputei Motors, Kenya.",
   applicationName: "Kaputei Motors",
+  verification: {
+    google: "BBIm1K6Hh1734ZfC4s506n2--TClvxV0sxachPso9c0",
+  },
   openGraph: {
     type: "website",
     locale: "en_KE",
     siteName: "Kaputei Motors",
     url: siteOrigin,
   },
+  ...(allowIndexing
+    ? {}
+    : { robots: { index: false, follow: false } }),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
