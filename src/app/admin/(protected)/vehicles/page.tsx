@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { PlusSignIcon } from "@hugeicons/core-free-icons";
+import Link from "next/link";
+import { PlusSignIcon, Edit01Icon } from "@hugeicons/core-free-icons";
 import Button from "@/components/Button/Button";
 import DeleteVehicleDialog from "@/components/admin/DeleteVehicleDialog";
 import EmptyState from "@/components/admin/EmptyState";
@@ -40,7 +41,7 @@ export default async function VehiclesPage({
   const hasFilter = status !== undefined;
 
   return (
-    <>
+    <div className={styles.page}>
       <PageHeader
         eyebrow="Admin"
         title="Vehicles"
@@ -85,6 +86,9 @@ export default async function VehiclesPage({
         <ul className={styles.list}>
           {vehicles.map((vehicle) => {
             const title = formatVehicleTitle(vehicle);
+            const fullTitle = vehicle.variant
+              ? `${title} ${vehicle.variant}`
+              : title;
             const cover = vehicle.coverImage;
 
             return (
@@ -106,27 +110,46 @@ export default async function VehiclesPage({
                 </div>
 
                 <div className={styles.info}>
-                  <h2 className={styles.title}>{title}</h2>
+                  <Link
+                    href={`/admin/vehicles/${vehicle.id}/edit`}
+                    className={styles.titleLink}
+                    aria-label={`Edit ${fullTitle}`}
+                  >
+                    <h2 className={styles.title}>{title}</h2>
+                  </Link>
                   {vehicle.variant ? (
                     <p className={styles.variant}>{vehicle.variant}</p>
                   ) : null}
                   <p className={styles.meta}>{formatVehicleMeta(vehicle)}</p>
                 </div>
 
-                <p className={styles.price}>
+                <div className={styles.price}>
                   {formatVehiclePrice(vehicle.price_kes)}
-                </p>
+                </div>
+
                 <div className={styles.status}>
                   <StatusPill status={vehicle.status} />
                 </div>
-                <div className={styles.delete}>
-                  <DeleteVehicleDialog id={vehicle.id} title={title} />
+
+                <div className={styles.actions}>
+                  <Button
+                    href={`/admin/vehicles/${vehicle.id}/edit`}
+                    variant="outline"
+                    tone="black"
+                    icon={Edit01Icon}
+                    iconPosition="before"
+                    className={styles.editButton}
+                    aria-label={`Edit ${fullTitle}`}
+                  >
+                    Edit
+                  </Button>
+                  <DeleteVehicleDialog id={vehicle.id} title={fullTitle} />
                 </div>
               </li>
             );
           })}
         </ul>
       )}
-    </>
+    </div>
   );
 }

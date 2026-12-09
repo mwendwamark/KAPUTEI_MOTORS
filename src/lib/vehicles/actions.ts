@@ -27,9 +27,16 @@ import {
 } from "./slug";
 import type {
   CreateVehicleResult,
+  DeleteVehicleImageResult,
   FinalizeVehicleResult,
+  ReorderImagesResult,
+  SetCoverImageResult,
+  SetVehicleStatusResult,
+  UpdateVehicleResult,
   UploadVehicleImageResult,
   VehicleFieldErrors,
+  VehicleImageRow,
+  VehicleWithImages,
 } from "./types";
 
 const BUCKET = "vehicle-images";
@@ -96,15 +103,6 @@ function optionalPositiveInteger(message: string) {
     .preprocess(
       emptyToUndefined,
       z.coerce.number().int("Enter a whole number.").gt(0, message).optional(),
-    )
-    .transform((value) => value ?? null);
-}
-
-function optionalDecimal(min: number, max: number, message: string) {
-  return z
-    .preprocess(
-      emptyToUndefined,
-      z.coerce.number().min(min, message).max(max, message).optional(),
     )
     .transform((value) => value ?? null);
 }
@@ -193,7 +191,7 @@ const vehicleSchema = z.object({
     "Battery size must be greater than 0 and no more than 9,999.9 kWh.",
   ),
   range_km: optionalPositiveInteger("Range must be a positive whole number."),
-  rim_size_inch: optionalDecimal(
+  rim_size_inch: optionalInteger(
     10,
     30,
     "Rim size must be between 10 and 30 inches.",
@@ -241,6 +239,7 @@ const vehicleSchema = z.object({
 
 const idSchema = z.string().uuid();
 const finalStatusSchema = z.enum(["draft", "available"]);
+const statusSchema = z.enum(["draft", "available", "reserved", "sold"]);
 
 function fieldErrorsFrom(issues: z.ZodIssue[]): VehicleFieldErrors {
   const errors: VehicleFieldErrors = {};
@@ -493,8 +492,9 @@ export async function uploadVehicleImage(
       position,
       is_cover: isCover,
     })
-    .select("storage_path, alt, position, is_cover")
+    .select("id, storage_path, alt, position, is_cover")
     .single<{
+      id: string;
       storage_path: string;
       alt: string;
       position: number;
@@ -555,18 +555,9 @@ export async function finalizeVehicle(
     }
   }
 
-  const updates: {
-    status: "draft" | "available";
-    published_at?: string;
-  } = { status: nextStatus };
-
-  if (nextStatus === "available") {
-    updates.published_at = new Date().toISOString();
-  }
-
   const { data: updated, error: updateError } = await supabase
     .from("vehicles")
-    .update(updates)
+    .update({ status: nextStatus })
     .eq("id", id)
     .select("id")
     .maybeSingle<{ id: string }>();
@@ -582,4 +573,457 @@ export async function finalizeVehicle(
   revalidatePath("/cars/[slug]", "page");
 
   return { ok: true };
+}
+
+function revalidateVehiclePaths() {
+  revalidatePath("/admin");
+  revalidatePath("/admin/vehicles");
+  revalidatePath("/admin/vehicles/[id]/edit", "page");
+  revalidatePath("/");
+  revalidatePath("/cars");
+  revalidatePath("/cars/[slug]", "page");
+  revalidatePath("/sitemap.xml");
+}
+
+export async function updateVehicle(
+  vehicleId: string,
+  input: unknown,
+): Promise<UpdateVehicleResult> {
+  const supabase = await requireAdmin();
+
+  if (!supabase) {
+    return { ok: false, fieldErrors: {}, formError: GENERAL_ERROR };
+  }
+
+  const parsedId = idSchema.safeParse(vehicleId);
+
+  if (!parsedId.success) {
+    return { ok: false, fieldErrors: {}, formError: GENERAL_ERROR };
+  }
+
+  const parsed = vehicleSchema.safeParse(input);
+
+  if (!parsed.success) {
+    const fieldErrors = fieldErrorsFrom(parsed.error.issues);
+
+    return {
+      ok: false,
+      fieldErrors,
+      formError:
+        Object.keys(fieldErrors).length > 0
+          ? "Check the highlighted fields and try again."
+          : GENERAL_ERROR,
+    };
+  }
+
+  const vehicle = parsed.data;
+  const id = parsedId.data;
+
+  const { data: existing, error: fetchError } = await supabase
+    .from("vehicles")
+    .select("slug, status")
+    .eq("id", id)
+    .maybeSingle<{ slug: string; status: string }>();
+
+  if (fetchError || !existing) {
+    return { ok: false, fieldErrors: {}, formError: GENERAL_ERROR };
+  }
+
+  const updates = {
+    make: vehicle.make,
+    model: vehicle.model,
+    variant: vehicle.variant,
+    year: vehicle.year,
+    body_type: vehicle.body_type,
+    condition: vehicle.condition,
+    colour: vehicle.colour,
+    price_kes: vehicle.price_kes,
+    mileage_km: vehicle.mileage_km,
+    transmission: vehicle.transmission,
+    fuel_type: vehicle.fuel_type,
+    engine_cc: vehicle.engine_cc,
+    power_hp: vehicle.power_hp,
+    drive: vehicle.drive,
+    seats: vehicle.seats,
+    doors: vehicle.doors,
+    fuel_economy_kmpl: vehicle.fuel_economy_kmpl,
+    battery_kwh: vehicle.battery_kwh,
+    range_km: vehicle.range_km,
+    rim_size_inch: vehicle.rim_size_inch,
+    tyre_size: vehicle.tyre_size,
+    owners: vehicle.owners,
+    service_history: vehicle.service_history,
+    features: vehicle.features,
+    description: vehicle.description,
+  };
+
+  const { data: updated, error: updateError } = await supabase
+    .from("vehicles")
+    .update(updates)
+    .eq("id", id)
+    .select("id, slug")
+    .maybeSingle<{ id: string; slug: string }>();
+
+  if (updateError || !updated) {
+    return { ok: false, fieldErrors: {}, formError: GENERAL_ERROR };
+  }
+
+  revalidateVehiclePaths();
+
+  return { ok: true };
+}
+
+export async function setVehicleStatus(
+  vehicleId: string,
+  status: string,
+): Promise<SetVehicleStatusResult> {
+  const supabase = await requireAdmin();
+
+  if (!supabase) {
+    return { ok: false, error: "We could not update this vehicle." };
+  }
+
+  const parsedId = idSchema.safeParse(vehicleId);
+  const parsedStatus = statusSchema.safeParse(status);
+
+  if (!parsedId.success || !parsedStatus.success) {
+    return { ok: false, error: "We could not update this vehicle." };
+  }
+
+  const id = parsedId.data;
+  const nextStatus = parsedStatus.data;
+
+  const { data: vehicle, error: vehicleError } = await supabase
+    .from("vehicles")
+    .select("id")
+    .eq("id", id)
+    .maybeSingle<{ id: string }>();
+
+  if (vehicleError || !vehicle) {
+    return { ok: false, error: "We could not update this vehicle." };
+  }
+
+  if (nextStatus === "available" || nextStatus === "reserved") {
+    const { data: images, error: imagesError } = await supabase
+      .from("vehicle_images")
+      .select("id, is_cover")
+      .eq("vehicle_id", id)
+      .returns<Array<{ id: string; is_cover: boolean }>>();
+
+    if (imagesError) {
+      return { ok: false, error: "We could not check this vehicle's photos." };
+    }
+
+    if (!images || images.length === 0) {
+      return {
+        ok: false,
+        error:
+          "This vehicle has no photos. Add at least one photo and choose a cover before changing to this status.",
+      };
+    }
+
+    if (!images.some((image) => image.is_cover)) {
+      return {
+        ok: false,
+        error:
+          "Choose a cover photo before changing this vehicle to available or reserved.",
+      };
+    }
+  }
+
+  const { data: updated, error: updateError } = await supabase
+    .from("vehicles")
+    .update({ status: nextStatus })
+    .eq("id", id)
+    .select("id, slug")
+    .maybeSingle<{ id: string; slug: string }>();
+
+  if (updateError || !updated) {
+    return { ok: false, error: "We could not update this vehicle." };
+  }
+
+  revalidateVehiclePaths();
+
+  return { ok: true };
+}
+
+export async function deleteVehicleImage(
+  imageId: string,
+): Promise<DeleteVehicleImageResult> {
+  const supabase = await requireAdmin();
+
+  if (!supabase) {
+    return { ok: false, error: "We could not delete this photo." };
+  }
+
+  const parsedId = idSchema.safeParse(imageId);
+
+  if (!parsedId.success) {
+    return { ok: false, error: "We could not delete this photo." };
+  }
+
+  const id = parsedId.data;
+
+  const { data: image, error: imageError } = await supabase
+    .from("vehicle_images")
+    .select("id, vehicle_id, storage_path, is_cover")
+    .eq("id", id)
+    .maybeSingle<{
+      id: string;
+      vehicle_id: string;
+      storage_path: string;
+      is_cover: boolean;
+    }>();
+
+  if (imageError || !image) {
+    return { ok: false, error: "We could not delete this photo." };
+  }
+
+  const vehicleId_ = image.vehicle_id;
+  const wasCover = image.is_cover;
+
+  const { error: storageError } = await supabase.storage
+    .from(BUCKET)
+    .remove([image.storage_path]);
+
+  if (storageError) {
+    return { ok: false, error: "We could not delete this photo." };
+  }
+
+  const { error: deleteError } = await supabase
+    .from("vehicle_images")
+    .delete()
+    .eq("id", id);
+
+  if (deleteError) {
+    return { ok: false, error: "We could not delete this photo." };
+  }
+
+  let vehicleStatusChanged = false;
+
+  if (wasCover) {
+    const { data: remaining, error: remainingError } = await supabase
+      .from("vehicle_images")
+      .select("id")
+      .eq("vehicle_id", vehicleId_)
+      .order("position", { ascending: true })
+      .limit(1)
+      .returns<Array<{ id: string }>>();
+
+    if (remainingError) {
+      return { ok: false, error: "We could not update the cover photo." };
+    }
+
+    if (remaining && remaining.length > 0) {
+      const { error: rpcError } = await supabase.rpc("set_vehicle_cover", {
+        p_image_id: remaining[0].id,
+      });
+
+      if (rpcError) {
+        return { ok: false, error: "We could not update the cover photo." };
+      }
+    }
+  }
+
+  const { data: remainingImages, error: countError } = await supabase
+    .from("vehicle_images")
+    .select("id")
+    .eq("vehicle_id", vehicleId_)
+    .returns<Array<{ id: string }>>();
+
+  if (countError) {
+    return { ok: false, error: "We could not check remaining photos." };
+  }
+
+  const { data: vehicle, error: vehicleError } = await supabase
+    .from("vehicles")
+    .select("id, status")
+    .eq("id", vehicleId_)
+    .maybeSingle<{ id: string; status: string }>();
+
+  if (vehicleError || !vehicle) {
+    return { ok: false, error: "We could not check the vehicle." };
+  }
+
+  if (vehicle.status !== "draft" && (!remainingImages || remainingImages.length === 0)) {
+    const { error: statusError } = await supabase
+      .from("vehicles")
+      .update({ status: "draft" })
+      .eq("id", vehicleId_);
+
+    if (!statusError) {
+      vehicleStatusChanged = true;
+    }
+  }
+
+  revalidateVehiclePaths();
+
+  return { ok: true, vehicleStatusChanged };
+}
+
+export async function setCoverImage(
+  imageId: string,
+): Promise<SetCoverImageResult> {
+  const supabase = await requireAdmin();
+
+  if (!supabase) {
+    return { ok: false, error: "We could not update the cover photo." };
+  }
+
+  const parsedId = idSchema.safeParse(imageId);
+
+  if (!parsedId.success) {
+    return { ok: false, error: "We could not update the cover photo." };
+  }
+
+  const { error: rpcError } = await supabase.rpc("set_vehicle_cover", {
+    p_image_id: parsedId.data,
+  });
+
+  if (rpcError) {
+    return { ok: false, error: "We could not update the cover photo." };
+  }
+
+  const { data: image, error: imageError } = await supabase
+    .from("vehicle_images")
+    .select("vehicle_id")
+    .eq("id", parsedId.data)
+    .maybeSingle<{ vehicle_id: string }>();
+
+  if (imageError || !image) {
+    return { ok: false, error: "We could not update the cover photo." };
+  }
+
+  const { data: vehicle, error: vehicleError } = await supabase
+    .from("vehicles")
+    .select("slug")
+    .eq("id", image.vehicle_id)
+    .maybeSingle<{ slug: string }>();
+
+  if (vehicleError || !vehicle) {
+    return { ok: false, error: "We could not update the cover photo." };
+  }
+
+  revalidateVehiclePaths();
+
+  return { ok: true };
+}
+
+export async function reorderImages(
+  vehicleId: string,
+  orderedIds: string[],
+): Promise<ReorderImagesResult> {
+  const supabase = await requireAdmin();
+
+  if (!supabase) {
+    return { ok: false, error: "We could not reorder the photos." };
+  }
+
+  const parsedVehicleId = idSchema.safeParse(vehicleId);
+
+  if (!parsedVehicleId.success) {
+    return { ok: false, error: "We could not reorder the photos." };
+  }
+
+  if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
+    return { ok: false, error: "We could not reorder the photos." };
+  }
+
+  for (const id of orderedIds) {
+    const result = idSchema.safeParse(id);
+    if (!result.success) {
+      return { ok: false, error: "We could not reorder the photos." };
+    }
+  }
+
+  const { data: images, error: imagesError } = await supabase
+    .from("vehicle_images")
+    .select("id")
+    .eq("vehicle_id", parsedVehicleId.data)
+    .returns<Array<{ id: string }>>();
+
+  if (imagesError) {
+    return { ok: false, error: "We could not reorder the photos." };
+  }
+
+  const existingIds = new Set(images?.map((img) => img.id) ?? []);
+  const providedIds = new Set(orderedIds);
+
+  if (existingIds.size !== providedIds.size) {
+    return { ok: false, error: "We could not reorder the photos." };
+  }
+
+  for (const id of providedIds) {
+    if (!existingIds.has(id)) {
+      return { ok: false, error: "We could not reorder the photos." };
+    }
+  }
+
+  const { error: reorderError } = await supabase.rpc(
+    "reorder_vehicle_images",
+    {
+      p_vehicle_id: parsedVehicleId.data,
+      p_ids: orderedIds,
+    },
+  );
+
+  if (reorderError) {
+    return { ok: false, error: "We could not reorder the photos." };
+  }
+
+  const { data: vehicle, error: vehicleError } = await supabase
+    .from("vehicles")
+    .select("slug")
+    .eq("id", parsedVehicleId.data)
+    .maybeSingle<{ slug: string }>();
+
+  if (vehicleError || !vehicle) {
+    return { ok: false, error: "We could not reorder the photos." };
+  }
+
+  revalidateVehiclePaths();
+
+  return { ok: true };
+}
+
+export async function getVehicleForEdit(
+  vehicleId: string,
+): Promise<VehicleWithImages | null> {
+  const supabase = await requireAdmin();
+
+  if (!supabase) {
+    return null;
+  }
+
+  const parsedId = idSchema.safeParse(vehicleId);
+
+  if (!parsedId.success) {
+    return null;
+  }
+
+  const { data: vehicle, error: vehicleError } = await supabase
+    .from("vehicles")
+    .select("*")
+    .eq("id", parsedId.data)
+    .maybeSingle<Omit<VehicleWithImages, "images">>();
+
+  if (vehicleError || !vehicle) {
+    return null;
+  }
+
+  const { data: images, error: imagesError } = await supabase
+    .from("vehicle_images")
+    .select("id, vehicle_id, storage_path, alt, position, is_cover")
+    .eq("vehicle_id", parsedId.data)
+    .order("position", { ascending: true })
+    .returns<VehicleImageRow[]>();
+
+  if (imagesError) {
+    return null;
+  }
+
+  return {
+    ...vehicle,
+    images: images ?? [],
+  };
 }

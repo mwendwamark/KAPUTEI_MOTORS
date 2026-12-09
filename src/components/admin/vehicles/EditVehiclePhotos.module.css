@@ -1,0 +1,298 @@
+.photosSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.photoGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.photoCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border-light);
+  background-color: var(--white);
+}
+
+.photoCard.isCover {
+  border-color: var(--black);
+}
+
+.photoThumbWrap {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background-color: var(--grey-light);
+}
+
+.photoThumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.coverPill {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1;
+}
+
+.photoState {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  padding: 4px 8px;
+  background-color: rgba(9, 9, 9, 0.82);
+  color: var(--white);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.photoCard[data-state="done"] .photoState {
+  background-color: var(--purple);
+}
+
+.photoCard[data-state="failed"] .photoState {
+  background-color: var(--danger);
+}
+
+.photoName {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.photoError {
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.retryButton {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--danger);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--danger);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.retryButton:hover {
+  background-color: var(--danger);
+  color: var(--white);
+}
+
+.retryButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.photoActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: auto;
+}
+
+.photoAction,
+.removeAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-light);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--black);
+  font-size: 11px;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.photoAction:hover:not(:disabled) {
+  border-color: var(--black);
+}
+
+.removeAction {
+  border-color: transparent;
+  color: var(--danger);
+}
+
+.removeAction:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.photoAction:disabled,
+.removeAction:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.noPhotos {
+  color: var(--text-muted-on-light);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.progress {
+  min-height: 24px;
+  margin-top: var(--space-4);
+  color: var(--text-muted-on-light);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.progress:not(:empty) {
+  color: var(--black);
+}
+
+.dropzone {
+  position: relative;
+  padding: var(--space-4);
+  border: 1px dashed var(--slate);
+  background-color: var(--cream);
+  text-align: center;
+}
+
+.dropzone[data-active="true"] {
+  border-color: var(--accent);
+  background-color: var(--white);
+}
+
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dropLabel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 112px;
+  color: var(--black);
+  cursor: pointer;
+}
+
+.fileInput:focus-visible + .dropLabel {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.fileInput:disabled + .dropLabel {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dropTitle {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.dropText {
+  color: var(--text-muted-on-light);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.dropHint {
+  margin-top: var(--space-3);
+  color: var(--text-muted-on-light);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.photoNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 12px 14px;
+  border: 1px solid var(--danger);
+  background-color: var(--white);
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.photoNotice svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.photoCount {
+  color: var(--text-muted-on-light);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.statusMessage {
+  padding: 10px 12px;
+  border: 1px solid var(--border-light);
+  background-color: var(--white);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.statusMessage.info {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.statusMessage.success {
+  border-color: var(--purple);
+  color: var(--purple);
+}
+
+.statusMessage.error {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+@media (min-width: 640px) {
+  .photoGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .photoGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

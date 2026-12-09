@@ -27,7 +27,9 @@ export default async function ProtectedAdminLayout({
 
   const requestHeaders = await headers();
   const adminPath = requestHeaders.get("x-admin-path") ?? "";
-  const hideBottomTabs = adminPath === "/admin/vehicles/new";
+  const hideBottomTabs =
+    adminPath === "/admin/vehicles/new" ||
+    /^\/admin\/vehicles\/[^/]+\/edit$/.test(adminPath);
 
   return (
     <AdminShell email={user.email ?? "Signed in"} hideBottomTabs={hideBottomTabs}>

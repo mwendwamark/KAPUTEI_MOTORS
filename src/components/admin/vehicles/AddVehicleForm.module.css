@@ -454,6 +454,16 @@
   color: var(--black);
 }
 
+.unsavedLabel {
+  flex: none;
+  margin: 0 auto 0 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
 /* Sticky action bar */
 .actions {
   position: sticky;
@@ -467,6 +477,7 @@
 
 .actionButtons {
   display: flex;
+  align-items: center;
   gap: var(--space-2);
   width: 100%;
 }
