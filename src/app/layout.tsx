@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     "Quality used cars, chosen with care. Kaputei Motors, Kenya.",
   applicationName: "Kaputei Motors",
   verification: {
-    google: "BBIm1K6Hh1734ZfC4s506n2--TClvxV0sxachPso9c0",
+    google: "hvtvgLUAEEBi-hqFdayn1BtW7uQOORA74u-rJ_xKVu4",
   },
   openGraph: {
     type: "website",
